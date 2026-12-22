@@ -105,8 +105,25 @@ const WA="573000000000"; // ← cambia por tu número de WhatsApp con indicativo
 const $=i=>document.getElementById(i),fmt=n=>'$'+n.toLocaleString('es-CO'),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tint=(c,a)=>`color-mix(in srgb,${c} ${a}%,#fff)`;
 const bottle=c=>`<svg viewBox="0 0 60 100" aria-hidden="true"><defs><linearGradient id="g${c.slice(1)}" x1="0" x2="1"><stop offset="0" stop-color="${c}"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect x="22" y="2" width="16" height="12" rx="2" fill="#2b2622"/><rect x="26" y="14" width="8" height="8" fill="#b9a27a"/><rect x="6" y="22" width="48" height="74" rx="10" fill="url(#g${c.slice(1)})" stroke="${c}" stroke-width="1.5"/><rect x="14" y="44" width="32" height="26" rx="2" fill="#fff" opacity=".55"/><rect x="18" y="52" width="24" height="2" fill="${c}"/><rect x="22" y="58" width="16" height="2" fill="${c}"/></svg>`;
-function fb(img){const c=img.closest('[data-c]');const s=document.createElement('div');s.innerHTML=bottle(c?c.dataset.c:'#a8895a');img.replaceWith(s.firstChild)}
-const pic=p=>p.i?`<img loading="lazy" src="${p.i}" alt="${esc(p.n)}" onerror="fb(this)">`:bottle(p.c);
+function fb(img){const c=img.closest('[data-c]');const s=document.createElement('div');s.innerHTML=bottle(c?c.dataset.c:'#a8895a');img.replaceWith(s.firstChild)}const pic=p=>{
+ const pic=p=>{
+ if(!p.i) return bottle(p.c);
+
+  const ruta=p.i.replace(/\.jpg$/i,'.jpeg');
+
+  return `<img loading="lazy"
+    src="${p.i}"
+    alt="${esc(p.n)}"
+    onerror="
+      if(!this.dataset.intento){
+        this.dataset.intento='1';
+        this.src='${ruta}';
+      }else{
+        fb(this);
+      }
+    ">`;
+};
+
 // intro
 const iw=$('iw');'EMPÍREO'.split('').forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch;s.style.animationDelay=(.2+i*.12)+'s';iw.appendChild(s)});
 function enter(){$('intro').classList.add('out');document.body.classList.remove('lock');try{sessionStorage.setItem('ei','1')}catch(e){}setTimeout(()=>$('intro').remove(),1400)}
