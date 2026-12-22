@@ -378,7 +378,7 @@ Reemplaza el número de ejemplo por tu WhatsApp real.
 Debe incluir 57 y no llevar el símbolo +.
 */
 
-const WHATSAPP = "573000000000";
+const WHATSAPP = "3138100521";
 
 /*
 Cada producto tiene:
@@ -645,6 +645,210 @@ const perfumes = [
 ["Yum Yum premium",169900,"yum-yum-premium"]
 
 ];
+/* ==========================================
+   EMPYRE
+   SISTEMA AUTOMÁTICO DE FOTOGRAFÍAS
+   ========================================== */
+
+const REPOSITORIO = "norbeyhiguita09-star/EMPYRE";
+const RAMA = "main";
+
+const equivalencias = {
+
+  "1 million clasico": "1-millón-clásico.jpg",
+  "1 million elixir": "1-millón-de-elixir.jpg",
+  "1 million lucky": "1-millón-de-suerte.jpg",
+  "1 million prive": "1-millón-privado.jpg",
+
+  "212 men aqua": "212 Men Aqua.jpeg",
+  "212 men nyc": "212 Men NYC.jpeg",
+  "212 men sexy": "212 Hombres Sexys.jpeg",
+  "212 sexy": "212 Sexy.jpeg",
+  "212 vip men": "212 VIP Men.jpeg",
+
+  "her confession": "su-confesión.jpg",
+  "sceptre malachite": "cetro-malaquita.jpg",
+
+  "sauvage edp": "Dior Sauvage Eau de Parfum.jpeg",
+  "groove xcape xerjoff": "Xerjoff Groove Xcape.jpeg",
+  "sehr lattafa": "Lattafa Sehr.jpeg",
+  "shaheen gold": "Lattafa Shaheen Gold.jpeg",
+  "victoria lattafa": "Lattafa Victoria.jpeg",
+
+  "tom ford tobacco vanille": "Tabaco y vainilla Tom Ford.jpeg",
+  "valentino uomo born in roma": "Valentino Uomo Nacido en Roma.jpeg",
+
+  "yum yum armaf delights": "Armaf Yum Yum.jpeg",
+  "prada paradoxe": "Prada Paradoxe.jpeg",
+  "versace eros flame": "Versace Eros Flame.jpeg"
+
+};
+
+/* NORMALIZAR NOMBRES */
+
+function normalizar(texto) {
+
+  return String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\.(jpg|jpeg|png|webp)$/i, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+}
+
+/* LISTA DE FOTOGRAFÍAS */
+
+let imagenesGitHub = [];
+
+/* CONSULTAR LA CARPETA IMG */
+
+async function obtenerImagenes() {
+
+  const archivos = [];
+  let pagina = 1;
+
+  try {
+
+    while (pagina <= 10) {
+
+      const direccion =
+        `https://api.github.com/repos/${REPOSITORIO}/contents/img?ref=${RAMA}`;
+
+      const respuesta = await fetch(direccion, {
+        headers: {
+          "Accept": "application/vnd.github+json"
+        }
+      });
+
+      if (!respuesta.ok) {
+        throw new Error("No se pudo consultar la carpeta img");
+      }
+
+      const datos = await respuesta.json();
+
+      if (!Array.isArray(datos)) {
+        throw new Error("Respuesta inesperada de GitHub");
+      }
+
+      imagenesGitHub = datos
+        .filter(archivo =>
+          archivo.type === "file" &&
+          /\.(jpg|jpeg|png|webp)$/i.test(archivo.name)
+        )
+        .map(archivo => ({
+          nombre: archivo.name,
+          ruta: archivo.download_url
+        }));
+
+      console.log(
+        "EMPYRE: fotografías encontradas:",
+        imagenesGitHub.length
+      );
+
+      return imagenesGitHub;
+
+    }
+
+  } catch (error) {
+
+    console.warn(
+      "EMPYRE: no fue posible consultar las fotografías.",
+      error
+    );
+
+  }
+
+  return [];
+
+}
+
+/* ENCONTRAR LA FOTOGRAFÍA CORRECTA */
+
+function encontrarImagen(nombrePerfume) {
+
+  const buscado = normalizar(nombrePerfume);
+
+  /* PRIMERO: EQUIVALENCIAS CONOCIDAS */
+
+  if (equivalencias[buscado]) {
+
+    const archivo = equivalencias[buscado];
+
+    const encontrada = imagenesGitHub.find(
+      imagen => imagen.nombre === archivo
+    );
+
+    if (encontrada) {
+      return encontrada.ruta;
+    }
+
+  }
+
+  /* SEGUNDO: NOMBRE NORMALIZADO EXACTO */
+
+  const coincidencia = imagenesGitHub.find(
+    imagen => normalizar(imagen.nombre) === buscado
+  );
+
+  if (coincidencia) {
+    return coincidencia.ruta;
+  }
+
+  /* TERCERO: SIN COINCIDENCIA SEGURA */
+
+  return null;
+
+}
+
+/* CREAR FOTOGRAFÍA */
+
+function crearFoto(nombrePerfume) {
+
+  const contenedor = document.createElement("div");
+
+  contenedor.className = "foto";
+
+  const direccion = encontrarImagen(nombrePerfume);
+
+  if (direccion) {
+
+    const imagen = document.createElement("img");
+
+    imagen.src = direccion;
+    imagen.alt = nombrePerfume;
+    imagen.loading = "lazy";
+
+    imagen.onerror = function() {
+      contenedor.textContent = "♛";
+      contenedor.classList.add("sustituto");
+    };
+
+    contenedor.appendChild(imagen);
+
+  } else {
+
+    contenedor.textContent = "♛";
+    contenedor.classList.add("sustituto");
+
+  }
+
+  return contenedor;
+
+}
+
+/* INICIALIZAR IMÁGENES */
+
+async function iniciarImagenesEMPYRE() {
+
+  await obtenerImagenes();
+
+  if (typeof mostrarProductos === "function") {
+    mostrarProductos();
+  }
+
+}
 
 /* NOMBRES ESPECIALES DE FOTOGRAFÍAS */
 
@@ -858,7 +1062,8 @@ function mostrarProductos(){
     const foto=document.createElement("div");
     foto.className="foto";
 
-    cargarImagen(foto,archivo);
+    foto.replaceWith(crearFoto(nombre));
+
 
     const titulo=document.createElement("h3");
     titulo.textContent=nombre;
@@ -889,7 +1094,7 @@ orden.addEventListener("change",mostrarProductos);
 document.getElementById("contactar").href=
   "https://wa.me/"+WHATSAPP;
 
-mostrarProductos();
+iniciarImagenesEMPYRE();
 
 </script>
 
