@@ -1062,7 +1062,9 @@ function mostrarProductos(){
     const foto=document.createElement("div");
     foto.className="foto";
 
-    foto.replaceWith(crearFoto(nombre));
+    const imagenCorrecta = crearFoto(nombre);
+
+
 
 
     const titulo=document.createElement("h3");
@@ -1079,7 +1081,8 @@ function mostrarProductos(){
     pedir.target="_blank";
     pedir.rel="noopener noreferrer";
 
-    tarjeta.append(foto,titulo,valor,pedir);
+    tarjeta.append(imagenCorrecta,titulo,valor,pedir);
+
 
     contenedor.appendChild(tarjeta);
 
